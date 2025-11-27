@@ -7,14 +7,17 @@ use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Products\Schemas\ProductForm;
 use App\Filament\Resources\Products\Tables\ProductsTable;
-use Filament\Infolists\Infolist;
+
 use App\Models\Product;
 use BackedEnum;
+use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-
 class ProductResource extends Resource
 {
     protected static ?string $model = Product::class;
@@ -50,6 +53,32 @@ class ProductResource extends Resource
         ];
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return $schema
+            ->components([ // v4 এ schema([...]) এর বদলে components([...]) হতে পারে
+                Section::make('Product Details')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                ImageEntry::make('image')
+                                    ->hiddenLabel()
+                                    ->circular(),
 
-    
+                                Grid::make(1)
+                                    ->schema([
+                                        TextEntry::make('name')
+                                            ->weight('bold'),
+
+                                        TextEntry::make('price')
+                                            ->money('USD')
+                                            ->color('success'),
+
+                                        TextEntry::make('category.name')
+                                            ->badge(),
+                                    ])
+                            ])
+                    ])
+            ]);
+    }
 }
